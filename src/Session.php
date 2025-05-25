@@ -25,20 +25,13 @@ namespace SFW2\Session;
 
 class Session implements SessionInterface
 {
-    public function __construct(int $lifetime, string $name = 'SESSID')
+    public function __construct(int $lifetime)
     {
         session_set_cookie_params($lifetime, '/', null, true, true);
         session_start([
             'gc_maxlifetime' => $lifetime,
-            'use_strict_mode' => true,
-            'name' => $name
+            'use_strict_mode' => true
         ]);
-
-        // Reset the expiration time upon a page load
-        if (isset($_COOKIE[$name])) {
-            /** @phpstan-ignore argument.type (We consider that $_COOKIE[$name] is a string at this point) */
-            setcookie($name, $_COOKIE[$name], time() + $lifetime, "/");
-        }
     }
 
     public function regenerateSession(): static
